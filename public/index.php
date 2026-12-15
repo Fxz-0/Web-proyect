@@ -16,7 +16,7 @@ spl_autoload_register(function (string $class): void {
     }
 });
 
-ini_set('display_errors', '0'); // nunca mostrar errores internos al cliente
+ini_set('display_errors', '0');
 error_reporting(E_ALL);
 Database::loadEnv(__DIR__ . '/../.env');
 
@@ -29,10 +29,27 @@ if ($method === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
+// Obtener la ruta solicitada
+$path = rawurldecode(
+    parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'
+);
+// Detectar automáticamente la carpeta base del proyecto
+$basePath = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
 
-$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-$segments = array_values(array_filter(array_map('trim', explode('/', $path)), fn ($s) => $s !== ''));
-
+if ($basePath === '/' || $basePath === '.') {
+    $basePath = '';
+}
+// Eliminar la carpeta base de la URL
+if ($basePath !== '' && str_starts_with($path, $basePath)) {
+    $path = substr($path, strlen($basePath));
+}
+// Procesar los segmentos restantes
+$segments = array_values(
+    array_filter(
+        array_map('trim', explode('/', trim($path, '/'))),
+        fn ($s) => $s !== ''
+    )
+);
 $resources = [
     'usuarios'       => UsuarioModel::class,
     'jugadores'      => JugadorSteamModel::class,

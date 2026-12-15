@@ -8,8 +8,21 @@ use App\Controllers\RarezaController;
 use App\Controllers\ItemController;
 use App\Controllers\GaleriaController;
 use App\Controllers\GaleriaItemController;
+use App\Controllers\AuthController;
+use App\Controllers\SteamController;
 
 return function (Router $router, PDO $db): void {
+
+    $Auth = new AuthController($db);
+    $router->post('/api/auth/register',[$Auth, 'register']);
+    $router->post('/api/auth/login',[$Auth, 'login']);
+    $router->get('/api/auth/me',[$Auth, 'me']);
+    $router->post('/api/auth/logout',[$Auth, 'logout']);
+
+    $Steam = new SteamController($db);
+    $router->post('/api/steam/vincular', [$Steam, 'vincular']);
+    $router->get('/api/steam/perfil', [$Steam, 'perfil']);
+    $router->get('/api/steam/inventario', [$Steam, 'inventario']);
 
     // usuarios
     $Usuario = new UsuarioController($db);
@@ -18,7 +31,7 @@ return function (Router $router, PDO $db): void {
     $router->post('/api/usuarios', [$Usuario, 'store']);
     $router->put('/api/usuarios/{id}', [$Usuario, 'update']);
     $router->delete('/api/usuarios/{id}', [$Usuario, 'destroy']);
-
+    
     // jugadores-steam
     $JugadorSteam = new JugadorSteamController($db);
     $router->get('/api/jugadores-steam', [$JugadorSteam, 'index']);

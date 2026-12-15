@@ -26,8 +26,8 @@ class Database
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
             ]);
         } catch (PDOException $e) {
-            error_log('Error de conexión a SQL Server: ' . $e->getMessage());
-            throw new PDOException('No se pudo conectar con la base de datos.');
+            error_log('Error de conexión' . $e->getMessage());
+            throw new PDOException('No se pudo conectar con la SIG DB');
         }
     }
 }
